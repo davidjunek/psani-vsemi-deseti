@@ -221,7 +221,7 @@
   .karta .pokracovani .tl { margin: 0; align-self: center; padding: 14px 34px; font-size: 1.1rem; font-weight: 600; }
   .vyber { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
   .vyber li { display: grid; }
-  #kroky { margin-top: 18px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  #kroky { margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
   /* Lišta zůstává po ruce i při čtení pokroku dole. */
   .deska .bok { position: sticky; top: 8px; max-height: calc(100vh - 16px); }
   .bok .radekf { margin-bottom: 0; }
@@ -554,7 +554,7 @@
             <li>Dívej se na obrazovku, ne na ruce.</li>
             <li>Nejdřív piš přesně, potom rychle.</li>
             <li>Opři si záda a drž rovná zápěstí.</li>
-            <li>Trénuj 15 minut denně.</li>
+            <li>Trénuj 30 minut denně.</li>
             <li>Když tě ruce bolí, přestaň.</li>
           </ul>
         </section>
@@ -1164,7 +1164,7 @@ const NASTAVENI = [
 ];
 const SKUPINY = [['Cíle', ['minuty', 'cil', 'souper']], ['Psaní', ['rozlozeni', 'oprava', 'metronom']], ['Nápověda', ['napoveda', 'test', 'vahani', 'klavesnice', 'ruce']], ['Zvuk a vzhled', ['text', 'zvuk', 'vzhled', 'jazyk']]];
 // Co ovlivňuje učení. Cílová rychlost, rozložení a vzhled jsou věc každého, ty se nedoporučují.
-const DOPORUCENE = { minuty: '15', napoveda: 'auto', test: 'auto', vahani: '1500', klavesnice: 'pismena', ruce: 'ano', oprava: 'cekat', metronom: '0', zvuk: 'ne' };
+const DOPORUCENE = { minuty: '30', napoveda: 'auto', test: 'auto', vahani: '1500', klavesnice: 'pismena', ruce: 'ano', oprava: 'cekat', metronom: '0', zvuk: 'ne' };
 // Vývojový režim: index.html#dev nebo dev.html otevře celou aplikaci s vlastními daty. Na zveřejněném webu se nezapne.
 const MISTNI = !/^https?:$/.test(location.protocol) || ['localhost', '127.0.0.1'].includes(location.hostname);
 const devZapnuty = () => { try { return !!sessionStorage.getItem('dev'); } catch { return false; } };
@@ -1173,7 +1173,7 @@ const ULOZENO = DEV ? 'psani-dev-vse' : 'psani-v2';
 const data = {
   nej: {}, klavy: {}, dvojice: {}, zameny: {}, historie: [], vlastni: '',
   omyly: [], // posledních 150 chyb: [mělo být, napsáno, znak před, znak po, 1 = uspěchaný úhoz]
-  model: 2, // 2 = nápověda sama mizí
+  model: 3, // 2 = nápověda sama mizí, 3 = plán na 30 minut
   nast: { ...DOPORUCENE, cil: '200', souper: 'ano', rozlozeni: 'qwertz', text: '1', vzhled: 'light dark', jazyk: 'cs' },
 };
 // Druhá karta mohla mezitím něco uložit, proto se před každou změnou načte poslední stav.
@@ -1188,6 +1188,8 @@ function obnov(nechKlavy) {
   if (!u.omyly && !data.omyly.length) for (const z in data.zameny) for (const x in data.zameny[z]) data.omyly.push(...opakuj(Math.round(data.zameny[z][x]), () => [z, x]));
   // Dřív bylo „vždy“ výchozí, ne zvolené. Kdo ho chce, nastaví si ho znovu.
   if (!u.model && data.nast.napoveda === 'vzdy') data.nast.napoveda = 'auto';
+  // Dřív bylo výchozích 15 minut. Převede se jednou, kratší cíl jde zase nastavit.
+  if (!(u.model >= 3)) { data.nast.minuty = '30'; data.model = 3; }
   // Dřív platila jedna volba i pro test.
   if (u.nast && !u.nast.test) data.nast.test = data.nast.napoveda;
   doplnNej();
@@ -1694,20 +1696,43 @@ const nazevZaznamu = t => {
 };
 const lze = r => r.typ === 'sprinty' ? umiVse() : r.typ === 'anglicky' ? jenZ(ANGLICKA_SLOVA, znamo()).length >= 20 : r.typ === 'slabiny' ? nejslabsi().length >= 4 : r.typ === 'opakovani' || r.typ === 'bezkonce' || r.typ === 'test' && !umiVse() ? slovaOpakovani().length >= 20 : true;
 
+// Kolik minut krok zabere rychlostí posledních tréninků. Délky textů jsou přibližné.
+const DELKY = { slabiny: 310, opakovani: 290, anglicky: 250, sprinty: 220, lekce: 230 };
+function minutKroku(r) {
+  if (r.typ === 'test') return r.min;
+  const posledni = data.historie.filter(h => h.r).slice(-10);
+  const tempo = posledni.length ? posledni.reduce((a, h) => a + h.r, 0) / posledni.length : 50;
+  return Math.max(1, Math.round(DELKY[r.typ] / Math.max(20, tempo)));
+}
+// Plán: co je dnes hotové, a k tomu tolik dalších kroků, aby to dalo celý denní cíl. Počítá se skutečný čas, i z nedokončených pokusů.
 function denniPlan() {
-  const dnesni = data.historie.filter(h => h.d === datum() && h.p != null);
-  const dalsi = LEKCE.findIndex(l => !umi(l.id));
-  const plan = [];
-  // Lekce, která se dnes povedla na 95 % poprvé.
-  const nova = dnesni.find(h => h.t.startsWith('l:') && h.p >= 95 && !data.historie.some(x => x.t === h.t && x.d < h.d && x.p >= 95));
-  const dnesNova = nova ? LEKCE.findIndex(l => 'l:' + l.id === nova.t) : -1;
-  if (lze({ typ: 'slabiny' })) plan.push({ r: { typ: 'slabiny' }, popis: 'Rozcvička: slabá místa', hotovo: dnesni.some(h => h.t === 'slabiny' || h.t === 'bezkonce') });
-  if (dnesNova >= 0) plan.push({ r: { typ: 'lekce', i: dnesNova }, popis: 'Nová lekce: ' + LEKCE[dnesNova].nazev, hotovo: true });
-  else if (dalsi >= 0) plan.push({ r: { typ: 'lekce', i: dalsi }, popis: 'Nová lekce: ' + LEKCE[dalsi].nazev, hotovo: false });
-  if (!umiVse() && lze({ typ: 'opakovani' })) plan.push({ r: { typ: 'opakovani' }, popis: 'Opakování', hotovo: dnesni.some(h => h.t === 'opakovani') });
-  if (lze({ typ: 'sprinty' })) plan.push({ r: { typ: 'sprinty' }, popis: 'Sprinty na rychlost', hotovo: dnesni.some(h => h.t === 'sprinty') });
-  if (lze({ typ: 'test', min: 1 })) plan.push({ r: { typ: 'test', min: 1 }, popis: umiVse() ? 'Minutový test' : 'Minutový test z prošlých písmen', hotovo: dnesni.some(h => h.t.startsWith('test')) });
-  if (dnesNova >= 0 && dalsi >= 0) plan.push({ r: { typ: 'lekce', i: dalsi }, popis: 'Ještě síla? ' + LEKCE[dalsi].nazev, hotovo: false });
+  const dnesni = data.historie.filter(h => h.d === datum() && h.p != null && (!h.t.startsWith('l:') || h.p >= 95));
+  const druh = t => t.startsWith('test') ? 'test' : t === 'bezkonce' ? 'slabiny' : t;
+  const plan = dnesni.map(h => {
+    const i = LEKCE.findIndex(l => 'l:' + l.id === h.t), typ = h.t.startsWith('test') ? 'test' : h.t;
+    return { r: i >= 0 ? { typ: 'lekce', i } : typ === 'test' ? { typ, min: +h.t.slice(-1) } : { typ }, popis: nazevZaznamu(h.t), hotovo: true };
+  }).filter(k => k.r.typ !== 'lekce' || k.r.i >= 0);
+  const drive = new Set(data.historie.filter(h => h.d < datum() && h.p >= 95).map(h => h.t));
+  // Lekce, které ráno ještě nebyly zvládnuté. Díky tomu se pořadí během dne nemění.
+  const nove = LEKCE.map((l, i) => i).filter(i => !umi(LEKCE[i].id) || !drive.has('l:' + LEKCE[i].id) && dnesni.some(h => h.t === 'l:' + LEKCE[i].id));
+  const splneno = dnesni.map(h => druh(h.t));
+  let zbyva = data.nast.minuty - sekundyDne(datum()) / 60;
+  // Kolo střídá slabá místa, novou lekci, opakování a test. Každá nová lekce přijde o kolo později ještě jednou, víckrát ne.
+  for (let kolo = 0; zbyva > 0 && kolo < 40; kolo++) {
+    const lekce = (i, popis) => i == null ? [] : [{ r: { typ: 'lekce', i }, popis: popis + LEKCE[i].nazev }];
+    const krok = r => lze(r) ? [{ r, popis: nazevRezimu(r) }] : [];
+    for (const k of [
+      ...krok({ typ: 'slabiny' }), ...lekce(nove[kolo], 'Nová lekce: '), ...krok({ typ: umiVse() ? 'sprinty' : 'opakovani' }),
+      ...lekce(nove[kolo - 1], 'Zopakovat: '), ...krok({ typ: 'anglicky' }), ...krok({ typ: 'test', min: [1, 3, 5][Math.min(kolo, 2)] }),
+    ]) {
+      const uz = splneno.indexOf(druh(klic(k.r)));
+      if (uz >= 0) { splneno.splice(uz, 1); continue; }
+      if (zbyva <= 0) break;
+      k.minut = minutKroku(k.r);
+      zbyva -= k.minut;
+      plan.push(k);
+    }
+  }
   return plan;
 }
 const dalsiZPlanu = () => denniPlan().find(k => !k.hotovo);
@@ -1958,8 +1983,8 @@ function dokonci() {
   const volby = [['Znovu', () => zacni(tento)]];
   if (chybne.length) volby.push(['Procvičit chyby', () => zacni({ typ: 'slabiny', znaky: chybne })]);
   const dalsi = tento.typ === 'lekce' ? LEKCE.findIndex((l, i) => i > tento.i && !umi(l.id)) : -1;
-  if (dalsi >= 0) volby[uspech ? 'unshift' : 'push'](['Další lekce', () => zacni({ typ: 'lekce', i: dalsi })]);
-  else if ((tento.typ !== 'lekce' || uspech) && krok) volby.unshift([krok.popis, () => zacni(krok.r)]);
+  if (dalsi >= 0 && krok?.r.i !== dalsi) volby[uspech && !krok ? 'unshift' : 'push'](['Další lekce', () => zacni({ typ: 'lekce', i: dalsi })]);
+  if ((tento.typ !== 'lekce' || uspech) && krok) volby.unshift([krok.popis, () => zacni(krok.r)]);
   hlavniAkce = volby[0][1];
 
   const od = Math.max(0, pozice - 60);
@@ -2379,7 +2404,7 @@ function ukazPrehled() {
   const hotovo = plan.filter(k => k.hotovo).length;
   $('pokracStav').textContent = plan.length && hotovo === plan.length ? 'Dnešní plán je hotový' : hotovo ? `Dnešní plán, hotovo ${hotovo} z ${plan.length}` : 'Dnešní plán';
   $('kroky').hidden = plan.length < 2;
-  $('kroky').replaceChildren(...plan.map(k => tlacitko(k.popis, k.r, { vpravo: k.hotovo ? 'hotovo' : '', splneno: k.hotovo })));
+  $('kroky').replaceChildren(...plan.map(k => tlacitko(k.popis, k.r, { vpravo: k.hotovo ? 'hotovo' : k.minut + ' min', splneno: k.hotovo })));
   $('pokracNazev').textContent = dalsi.popis;
   $('pokracovat').textContent = maData ? 'Pokračovat' : 'Začít';
   $('pokracovat').onclick = () => zacni(dalsi.r);
@@ -2671,6 +2696,12 @@ console.assert([...'VA%'].map(z => pravyShift(klavesy.get(z))).join() === 'true,
   Object.assign(data, { nej: lekce(1), klavy: {}, historie: [{ d: dnes, t: 'l:fjdk', p: 100, r: 90, s: 60 }] });
   const plan = denniPlan();
   console.assert(plan[0].hotovo && plan[0].r.i === 0 && dalsiZPlanu()?.r.i === 1, 'Plán po první lekci', plan);
+  // Plán vždy vyplní denní cíl, i pro úplného začátečníka a po všech lekcích.
+  for (const hotovych of [0, 1, 9, LEKCE.length]) for (const r of [40, 100, 250]) for (const s of [0, 600]) {
+    Object.assign(data, { nej: lekce(hotovych), klavy: klavy(PISMENA.join('')), historie: [{ d: datum(-1), t: 'test1', p: 96, r, s: 60 }, { d: dnes, t: 'slabiny', p: null, r: null, s }] });
+    const soucet = denniPlan().reduce((a, k) => a + k.minut, s / 60);
+    console.assert(soucet >= data.nast.minuty && soucet < +data.nast.minuty + 10, 'Plán nevyplní denní cíl', hotovych, r, s, soucet);
+  }
   Object.assign(data, { nej: {}, historie: [{ t: 'l:gh', p: 96, r: 80 }, { t: 'l:gh', p: 91, r: 99 }, { t: 'l:ei', p: null, r: null }, { t: 'test1', p: 60, r: 300 }] });
   doplnNej();
   console.assert(JSON.stringify(data.nej) === '{"l:gh":{"presnost":96,"rychlost":80}}', 'Doplnění výsledků z historie', data.nej);
@@ -2975,7 +3006,7 @@ Začít trénovat=Start practising
 trénink podle tvých chyb=practice based on your mistakes
 Nejdřív piš přesně, potom rychle.=Type accurately first, then fast.
 Opři si záda a drž rovná zápěstí.=Support your back and keep your wrists straight.
-Trénuj 15 minut denně.=Practise 15 minutes a day.
+Trénuj 30 minut denně.=Practise 30 minutes a day.
 Když tě ruce bolí, přestaň.=Stop if your hands hurt.
 Smazat slovo=Delete a word
 Skočit o slovo=Jump by a word
@@ -3027,7 +3058,7 @@ const VZORY = [
   [/^(\d+) minut$/, '$1 minutes'], [/^Test na (\d+) min$/, '$1 min test'], [/^Dnes (.+)$/, 'Today $1'], [/^(\d+) z (\d+) min$/, '$1 of $2 min'],
   [/^(\d+) z (\d+) lekcí$/, '$1 of $2 lessons'], [/^(\d+) z (\d+) zvládnutých$/, '$1 of $2 completed'], [/^všech (\d+) lekcí$/, 'all $1 lessons'], [/^až po (.+)$/, (_, a) => 'up to ' + en(a)],
   [/^(\d+) (?:den|dny|dní)$/, (_, n) => dnyEn(n)], [/^(.+), (\d+) (?:den|dny|dní) v řadě$/, (_, a, n) => `${en(a)}, ${dnyEn(n)} in a row`],
-  [/^(Písmena|Nová lekce:|Další lekce:|Ještě síla\?|Procvičit:|Palec:|Pravý malíček:|Levý malíček:) ?(.*)$/, (_, a, b) => ({ Písmena: 'Letters', 'Nová lekce:': 'New lesson:', 'Další lekce:': 'Next lesson:', 'Ještě síla?': 'Still going?', 'Procvičit:': 'Practise:', 'Palec:': 'Thumb:', 'Pravý malíček:': 'Right little finger:', 'Levý malíček:': 'Left little finger:' })[a] + (b && ' ' + en(b))],
+  [/^(Písmena|Nová lekce:|Další lekce:|Zopakovat:|Procvičit:|Palec:|Pravý malíček:|Levý malíček:) ?(.*)$/, (_, a, b) => ({ Písmena: 'Letters', 'Nová lekce:': 'New lesson:', 'Další lekce:': 'Next lesson:', 'Zopakovat:': 'Repeat:', 'Procvičit:': 'Practise:', 'Palec:': 'Thumb:', 'Pravý malíček:': 'Right little finger:', 'Levý malíček:': 'Left little finger:' })[a] + (b && ' ' + en(b))],
   [/^, ((?:levý|pravý) (?:malíček|prsteníček|prostředníček|ukazováček))$/, (_, a) => ', ' + en(a[0].toUpperCase() + a.slice(1)).toLowerCase()],
   [/^((?:Levý|Pravý) (?:malíček|prsteníček|prostředníček|ukazováček)): ?(.*)$/, (_, a, b) => en(a) + ':' + (b && ' ' + en(b))],
   [/^Zpomal a miř na (\d+) %$/, 'Slow down and aim for $1%'], [/^(Prázdná políčka ve stopě jsou chyby\. )?Nejvíc chyb: ?(.*)$/, (_, a, b) => `${a ? 'Empty squares in the trail are mistakes. ' : ''}Most mistakes: ${b}`], [/^cíl (\d+)(.*?)(, prošlá písmena|, v lekcích)?$/, (_, a, b, c) => `goal ${a}${b}${c ? c === ', v lekcích' ? ', in lessons' : ', learned letters' : ''}`],
