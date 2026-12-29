@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Psaní všemi deseti: kurz psaní na české klávesnici</title>
+<title>Psaní všemi deseti app: kurz psaní na české klávesnici</title>
 <meta name="description" content="Nauč se psát všemi deseti na české klávesnici. Lekce od základní řady po čísla a znaky, trénink podle tvých chyb a přehled pokroku.">
-<meta property="og:title" content="Psaní všemi deseti">
+<meta property="og:title" content="Psaní všemi deseti app">
 <meta property="og:description" content="Nauč se psát všemi deseti na české klávesnici. Trénink se skládá podle tvých chyb.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
@@ -105,6 +105,19 @@
   .stav b { display: inline-block; min-width: 2.2em; font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
   .draha { height: 4px; margin: 8px 0 0; border-radius: 2px; background: var(--line); overflow: hidden; }
   .draha i { display: block; height: 100%; background: var(--ted); transform: scaleX(0); transform-origin: left; }
+
+  .lepsi { color: color-mix(in srgb, var(--f2) 78%, var(--ink)); }
+  .horsi { color: var(--bad); }
+  .driv { color: var(--muted); }
+  /* Výška je pevná, aby text při psaní neposkakoval. */
+  #cile { display: flex; gap: 8px; height: 46px; padding: 10px 0 2px; overflow: auto hidden; scrollbar-width: none; font-variant-numeric: tabular-nums; }
+  #cile li { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 5px; border-radius: 7px; background: var(--cap); white-space: nowrap; }
+  #cile li > span { margin-left: 5px; }
+  #cile .zvladnuto { box-shadow: inset 0 0 0 2px var(--f2); }
+  .zmeny { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 36px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .zmeny h4 { margin: 0 0 4px; font-weight: 600; }
+  .zmeny li { display: flex; justify-content: space-between; gap: 12px; min-height: 28px; align-items: center; }
+  .zmeny li > :last-child { white-space: nowrap; }
 
   .plocha { position: relative; cursor: text; min-height: calc(var(--radku) * var(--radek) + 30px); padding: 18px 0 12px; }
   #okno { position: relative; max-height: calc(var(--radku) * var(--radek)); overflow: hidden; font: calc(var(--radek) * .62)/var(--radek) "Cascadia Mono", Consolas, "SF Mono", monospace; overflow-wrap: break-word; }
@@ -234,7 +247,9 @@
   #zlepseni, #planPokrok, .tema { scroll-margin-top: 62px; }
   #dnesPlan { scroll-margin-top: 200px; }
   #prehled [tabindex='-1']:focus { outline: none; }
-  .tema > h2 { margin: 16px 0 14px; font-size: 1.4rem; font-weight: 700; }
+  .tema > h2, .tema > .radekf { margin: 16px 0 14px; }
+  .tema > h2, .tema > .radekf h2 { font-size: 1.4rem; font-weight: 700; }
+  #zmenaOd { font-size: .95rem; color: var(--muted); }
   .vic { padding: 4px 0; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
   .vic::after { content: " ›"; }
   .vyber .volba { --cap: var(--bg); min-height: 46px; padding: 8px 12px; }
@@ -279,19 +294,21 @@
   .dny ol { padding-bottom: 10px; }
   .dny li { padding: 4px 0; }
   .priciny { display: grid; gap: 18px; }
-  .priciny li:not(:only-child), .priciny li:has(button) { display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; }
+  .priciny li:not(:only-child), .priciny li:has(button) { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; }
   .priciny .podil { grid-row: span 2; align-self: start; font-size: 1.5rem; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .priciny .podil small { display: block; font-size: .95rem; line-height: 1.2; }
   .priciny h3 { font-size: 1.05rem; font-weight: 600; }
   .priciny h3 span { margin-left: 10px; font-weight: 400; color: var(--muted); }
   .priciny p { grid-column: 2; margin: 0; max-width: none; color: var(--muted); }
   .priciny button { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
   #spech:not(:empty) { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
   .prehled { display: grid; gap: 4px; margin-top: 12px; container-type: inline-size; }
-  .prehled > div { display: grid; grid-template-columns: 10em minmax(8px, 1fr) 4.5em 6.5em 7.5em 7em; gap: 4px 12px; align-items: center; min-height: 40px; font-variant-numeric: tabular-nums; }
+  .prehled > div { display: grid; grid-template-columns: 10em minmax(8px, 1fr) 7em 7.5em 7.5em 7em; gap: 4px 12px; align-items: center; min-height: 40px; font-variant-numeric: tabular-nums; }
   .prehled > .zahlavi { min-height: 0; color: var(--muted); }
   .zahlavi > * { font-size: .9rem; }
   .prehled i { height: 10px; border-radius: 0 4px 4px 0; background: var(--c); min-width: 2px; }
-  .prehled .cislo { text-align: right; }
+  .prehled .cislo { text-align: right; white-space: nowrap; }
+  .prehled .cislo small { margin-right: 8px; }
   .prehled .znaky { display: flex; gap: 4px; }
   .prehled .tl { margin: 0; padding: 5px 12px; justify-self: end; }
   #bublina { position: fixed; z-index: 5; pointer-events: none; padding: 6px 10px; border-radius: 7px; background: var(--ink); color: var(--bg); font-size: .9rem; white-space: nowrap; }
@@ -436,14 +453,16 @@
     :root { --radek: calc(2.2rem * var(--text)); }
   }
   @media (max-width: 600px) {
-    .priciny li:has(button) { grid-template-columns: 3.4em minmax(0, 1fr); }
+    .priciny li:has(button) { grid-template-columns: 5em minmax(0, 1fr); }
     .priciny .podil { grid-row: span 3; }
     .planZaver.planZaver:has(+ .tl) { flex-basis: 100%; }
     .plan .tl + .info { margin-left: auto; }
     .priciny button { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 6px; }
     .hlava, .trenink, .deska { padding-left: 14px; padding-right: 14px; }
+    .hlava .den { gap: 6px; font-size: .85rem; }
+    .den svg { width: 22px; height: 22px; }
     .klavesnice { padding: 5px; border-radius: 9px; }
-    #domu { gap: 8px; font-size: .95rem; white-space: nowrap; }
+    #domu { gap: 7px; font-size: .85rem; white-space: nowrap; }
     :root { --k: 36px; }
     .k { margin: 1px; font-size: .85rem; border-radius: 4px; }
     .k.zvlastni { font-size: 0; }
@@ -467,7 +486,7 @@
   }
   /* Tabulky se řídí šířkou karty, ne okna: vedle lišty bývá užší než na telefonu. */
   @container (max-width: 680px) {
-    .prehled > div { grid-template-columns: minmax(0, 1fr) 4em 5.5em; padding: 6px 0; }
+    .prehled > div { grid-template-columns: minmax(0, 1fr) 6.2em 7em; padding: 6px 0; }
     .prehled > div > :nth-child(2), .prehled .zahlavi .znaky:not(.nazev), .prehled .znaky:empty { display: none; }
     .prehled .tl { grid-column: 2 / -1; }
     /* Dvojice nemá sloupec s klávesami, tlačítko se vejde do řádku. */
@@ -492,7 +511,7 @@
 <body>
 <div id="nacitani" aria-hidden="true"><div class="k f0" style="--i: 0">a</div><div class="k f1" style="--i: 1">s</div><div class="k f2" style="--i: 2">d</div><div class="k f3" style="--i: 3">f</div><div class="k f3" style="--i: 4">j</div><div class="k f2" style="--i: 5">k</div><div class="k f1" style="--i: 6">l</div><div class="k f0" style="--i: 7">ů</div></div>
 <header class="hlava">
-  <h1 id="znacka"><button id="domu"><svg class="znak" viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#1d469a"/><rect x="8" y="8" width="240" height="216" rx="56" fill="#2f6be0"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="28" d="M98 166V66H168M98 116H154"/></g></svg>Psaní všemi deseti</button></h1>
+  <h1 id="znacka"><button id="domu"><svg class="znak" viewBox="0 0 256 256" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="56" fill="#1d469a"/><rect x="8" y="8" width="240" height="216" rx="56" fill="#2f6be0"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="28" d="M98 166V66H168M98 116H154"/></g></svg>Psaní všemi deseti app</button></h1>
   <div class="den">
     <svg viewBox="0 0 36 36" aria-hidden="true">
       <circle cx="18" cy="18" r="15" stroke="var(--line)"/>
@@ -517,6 +536,7 @@
       <button class="tl" id="ukoncit" hidden>Ukončit <kbd>Esc</kbd></button>
     </div>
     <div class="draha"><i id="postup"></i></div>
+    <ul id="cile" hidden></ul>
     <div class="plocha" id="plocha">
       <div id="okno"></div>
       <div id="vysledek" role="status"></div>
@@ -589,7 +609,7 @@
         <section>
           <h3>Čísla a znaky</h3>
           <dl>
-            <dt>Číslice</dt><dd>levý <kbd>Shift</kbd> + <kbd>1</kbd></dd>
+            <dt>Číslice</dt><dd><kbd>Shift</kbd> druhou rukou</dd>
             <dt>10 a víc číslic</dt><dd>numerický blok</dd>
             <dt>@</dt><dd><kbd>AltGr</kbd> + <kbd>V</kbd></dd>
             <dt>€</dt><dd><kbd>AltGr</kbd> + <kbd>E</kbd></dd>
@@ -643,7 +663,7 @@
     <section class="karta sDaty"><div class="radekf"><h2>Co teď zlepšit</h2><button class="vic" data-tema="rozbor">Celý rozbor</button></div><ul class="zlepsit" id="zlepsit"></ul><button class="tl" data-procvic>Procvičit slabá místa</button></section>
     <section class="karta cela sDaty"><h2>Co už máš za sebou</h2><dl class="dlazdice" id="dosazeno"></dl></section>
     <div class="plan cela" id="planPokrok" tabindex="-1"></div>
-    <section class="tema cela sDaty" id="rozbor" tabindex="-1" aria-labelledby="rozborNadpis"><h2 id="rozborNadpis">Rozbor chyb</h2><div class="karty">
+    <section class="tema cela sDaty" id="rozbor" tabindex="-1" aria-labelledby="rozborNadpis"><div class="radekf"><h2 id="rozborNadpis">Rozbor chyb</h2><small id="zmenaOd"></small></div><div class="karty">
     <section class="karta cela"><h2>Které klávesy ti nejdou</h2><div class="posuv"><table id="tabulkaKlaves"></table></div></section>
     <section class="karta cela"><h2>Proč chyby vznikají</h2><ul class="priciny" id="priciny"></ul><p id="spech"></p></section>
     <section class="karta cela">
@@ -1172,7 +1192,8 @@ const DEV = MISTNI && (location.hash === '#dev' || devZapnuty());
 const ULOZENO = DEV ? 'psani-dev-vse' : 'psani-v2';
 const data = {
   nej: {}, klavy: {}, dvojice: {}, zameny: {}, historie: [], vlastni: '',
-  omyly: [], // posledních 150 chyb: [mělo být, napsáno, znak před, znak po, 1 = uspěchaný úhoz]
+  omyly: [], // posledních 150 chyb: [mělo být, napsáno, znak před, znak po, 1 = uspěchaný úhoz, pořadí úhozu]
+  uhozu: 0, prsty: null, pred: null, // pred = stav měření před prvním tréninkem posledního dne
   model: 3, // 2 = nápověda sama mizí, 3 = plán na 30 minut
   nast: { ...DOPORUCENE, cil: '200', souper: 'ano', rozlozeni: 'qwertz', text: '1', vzhled: 'light dark', jazyk: 'cs' },
 };
@@ -1182,11 +1203,16 @@ function obnov(nechKlavy) {
   let u;
   try { u = JSON.parse(localStorage.getItem(ULOZENO)); } catch {}
   if (!u) return;
-  const { klavy, dvojice, zameny, omyly } = data;
-  Object.assign(data, u, { nast: { ...data.nast, ...u.nast } }, nechKlavy && { klavy, dvojice, zameny, omyly });
+  const { klavy, dvojice, zameny, omyly, uhozu, prsty } = data;
+  Object.assign(data, u, { nast: { ...data.nast, ...u.nast } }, nechKlavy && { klavy, dvojice, zameny, omyly, uhozu, prsty });
   // Starší data mají jen záměny bez okolí. Na první rozbor to stačí.
   if (!u.omyly && !data.omyly.length) for (const z in data.zameny) for (const x in data.zameny[z]) data.omyly.push(...opakuj(Math.round(data.zameny[z][x]), () => [z, x]));
   // Dřív bylo „vždy“ výchozí, ne zvolené. Kdo ho chce, nastaví si ho znovu.
+  // Starší chyby nemají pořadí úhozu. Rozestup mezi nimi se odhadne z přesnosti posledních tréninků.
+  if (data.omyly.some(o => o[5] == null)) {
+    const h = data.historie.filter(x => x.p != null).slice(-20), p = h.length ? h.reduce((a, x) => a + x.p, 0) / h.length : 93, rozestup = 100 / Math.max(2, 100 - p);
+    data.omyly.forEach((o, i, a) => { o[5] ??= data.uhozu - (a.length - i) * rozestup; });
+  }
   if (!u.model && data.nast.napoveda === 'vzdy') data.nast.napoveda = 'auto';
   // Dřív bylo výchozích 15 minut. Převede se jednou, kratší cíl jde zase nastavit.
   if (!(u.model >= 3)) { data.nast.minuty = '30'; data.model = 3; }
@@ -1248,8 +1274,6 @@ function nakresliKlavesnici(kam) {
       if (!pismeno) el.append(prvek('span', { className: 'horni', textContent: horni }));
       if (alt) { el.append(prvek('span', { className: 'alt', textContent: alt })); mapa.set(alt, { el, prst, rada: r, altgr: true, zaklad: znak }); }
       mapa.set(znak, { el, prst, rada: r, zaklad: znak }).set(horni, { el, prst, rada: r, shift: true, zaklad: znak });
-      // Levý malíček u číslic drží Shift, jedničku proto píše prsteníček.
-      if (/\d/.test(horni)) Object.assign(mapa.get(horni), { cislice: true, prst: Math.max(prst, 1) });
       kody.set(KODY[r][i], el);
     });
     zvlastni(...konce[r]);
@@ -1373,7 +1397,7 @@ function cilRuky(h) {
   if (pisou.length) {
     if (pisou.length === 1) [dx, dy] = draha.map(x => x * PODIL_DLANE);
     natoceni = rozpeti ? -s * .15 : meze((smer(klouby[pisou[0]], cil(pisou[0])) - smer(klouby[pisou[0]], doma[pisou[0]])) * .2, -.08, .08);
-    // Když jedna ruka drží dvě klávesy (AltGr, Shift u čísla), střídavým dorovnáním se najde poloha, ze které dosáhnou oba prsty.
+    // Když jedna ruka drží dvě klávesy (AltGr), střídavým dorovnáním se najde poloha, ze které dosáhnou oba prsty.
     for (const k of opakuj(pisou.length > 1 ? 60 : 1, (_, i) => pisou.at(-1 - i % 2))) {
       const kde = dosah(k, pohyb(klouby[k], [natoceni, dx, dy]), cil(k), natoceni);
       dx += cil(k)[0] - kde[0]; dy += cil(k)[1] - kde[1];
@@ -1477,8 +1501,8 @@ new ResizeObserver(() => {
   kresliPrsty(true);
 }).observe($('klavesnice'));
 
-// U písmen a znamének drží Shift opačná ruka. U číslic vždycky levý, aby se v čísle neměnil.
-const pravyShift = k => k.prst < 4 && !k.cislice;
+// Shift drží vždycky opačná ruka, i u číslic.
+const pravyShift = k => k.prst < 4;
 
 function ukazRuce(z) {
   kamPrsty = new Map();
@@ -1495,9 +1519,17 @@ function ukazRuce(z) {
 const naklavesnici = z => [...(SKLADANE[z] || z)].every(c => klavesy.has(c));
 
 /* ---------- Slabá místa ---------- */
+// Kolik čistých úhozů je od poslední chyby (serie) a kdy chyba přišla (naposledy, pořadí úhozu).
+function zapisSerii(k, chyba) {
+  k.serie = chyba ? 0 : (k.serie || 0) + 1;
+  if (chyba) k.naposledy = data.uhozu;
+}
+// Aktuální chyba: stala se v posledních 150 úhozech a ještě po ní nepřišlo pět čistých.
+const cerstvaChyba = c => { const k = (c.length === 2 ? data.dvojice : data.klavy)[c]; return k?.naposledy != null && data.uhozu - k.naposledy < 150 && k.serie < 5; };
 // Klouzavý průměr: nové úhozy postupně přebíjejí staré, takže zlepšení je hned vidět.
 function zapisKlavesu(z, chyba, ms, napsany) {
   const k = data.klavy[z] ??= { n: 0, chyby: 0, ms: 0 };
+  zapisSerii(k, chyba);
   k.n++;
   const vaha = Math.max(.1, 1 / k.n);
   k.chyby += vaha * (chyba - k.chyby);
@@ -1518,15 +1550,22 @@ function naplanujKlavesy() {
       k.stupen = Math.min(3, (k.stupen || 0) + 1);
       k.kdy = datum([1, 3, 7][k.stupen - 1]);
     }
-    // Stav na konci dne, pro sloupec Změna v Rozboru chyb.
-    k.vyvoj = [...(k.vyvoj || []).filter(v => v[0] !== datum()), [datum(), k.chyby]].slice(-14);
   }
   relace = {};
 }
+// Dvojice, která není v žádném slově (třeba „uo“ z drilu v lekci), by se nedala procvičit, proto se neměří ani neukazuje.
+const DVOJICE_SLOV = new Set([...SLOVA, ...ANGLICKA_SLOVA].flatMap(s => [...s].slice(1).map((z, i) => (s[i] + z).toLowerCase())));
 function zapisDvojici(d, ms) {
   const k = data.dvojice[d] ??= { n: 0, ms: 0 };
   k.n++;
-  k.ms += Math.max(.15, 1 / k.n) * (ms - k.ms);
+  // Jedno zamyšlení nesmí dvojici zkazit na celé cvičení.
+  k.ms += Math.max(.15, 1 / k.n) * (Math.min(ms, k.n > 3 ? 2.5 * k.ms : ms) - k.ms);
+}
+// Ve kterém přechodu mezi písmeny vzniká chyba. Po jedné chybě .25, po čtyřech čistých úhozech už pod .1.
+function zapisChybuDvojice(d, chyba) {
+  const k = data.dvojice[d] ??= { n: 0, ms: 0 };
+  zapisSerii(k, chyba);
+  k.chyby = (k.chyby || 0) + .25 * (chyba - (k.chyby || 0));
 }
 // Shift a číslice jsou přirozeně pomalejší, proto se klávesa srovnává jen se svou skupinou.
 const skupinaZnaku = z => /\p{Ll}/u.test(z) ? 'a' : /\p{Lu}/u.test(z) ? 'A' : /\d/.test(z) ? '0' : '.';
@@ -1536,10 +1575,31 @@ function nejslabsi() {
   return Object.entries(data.klavy).filter(([z, k]) => z !== ' ' && k.n >= 5 && naklavesnici(z))
     .map(([z, k]) => ({ z, ...k, w: 4 * k.chyby + (k.ms ? Math.max(0, k.ms / bezna[skupinaZnaku(z)] - 1) : 0) })).sort((a, b) => b.w - a.w);
 }
-const nejpomalejsi = () => Object.entries(data.dvojice).filter(([, k]) => k.n >= 3)
+const nejpomalejsi = () => Object.entries(data.dvojice).filter(([d, k]) => k.n >= 3 && DVOJICE_SLOV.has(d))
   .map(([d, k]) => ({ d, ...k })).sort((a, b) => b.ms - a.ms);
 
 const nejcastejsiZamena = z => Object.entries(data.zameny[z] || {}).filter(([, v]) => v >= .5).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+// Prst: klouzavý průměr zhruba z posledních padesáti úhozů. Poprvé se spočítá z toho, co se ví o jeho klávesách.
+function stavPrstu() {
+  return data.prsty ??= PRSTY.map((_, i) => {
+    const k = Object.entries(data.klavy).filter(([z, k]) => k.ms && klavesy.get(z)?.prst === i).map(([, k]) => k), n = k.reduce((a, k) => a + k.n, 0);
+    return { n, chyby: n && k.reduce((a, k) => a + k.n * k.chyby, 0) / n, ms: n && k.reduce((a, k) => a + k.n * k.ms, 0) / n };
+  });
+}
+function zapisPrst(z, chyba, ms) {
+  const p = stavPrstu()[klavesy.get(z)?.prst];
+  if (!p) return;
+  p.n++;
+  const vaha = Math.max(.02, 1 / p.n);
+  p.chyby += vaha * (chyba - p.chyby);
+  if (ms) p.ms += (p.ms ? vaha : 1) * (Math.min(ms, p.ms ? 2.5 * p.ms : ms) - p.ms);
+}
+// Stav měření v jednu chvíli. Z rozdílu dvou snímků je vidět, co trénink změnil.
+function snimek() {
+  const mereni = o => Object.fromEntries(Object.entries(o).map(([x, { n, chyby = 0, ms }]) => [x, { n, chyby, ms }]));
+  return { priciny: Object.fromEntries(skupinyChyb().map(s => [s.druh, s.podil])), prsty: Object.values(mereni(stavPrstu())), klavy: mereni(data.klavy), dvojice: mereni(data.dvojice) };
+}
 
 /* ---------- Příčiny chyb ---------- */
 const PRICINY = {
@@ -1565,20 +1625,29 @@ function pricina([cil, znak, pred, po]) {
   if (a.prst + b.prst === 7) return 'ruka';
   return Math.abs(a.prst - b.prst) === 1 && a.prst < 4 === b.prst < 4 ? 'soused' : 'jine';
 }
-// Příčiny od nejčastější, „Ostatní“ vždy poslední. Pod deset chyb by šlo jen o náhodu.
+// Chyba s každým dalším úhozem slábne, po pěti stech má třetinovou váhu. Čisté psaní proto podíl příčiny snižuje.
+const DOZNENI = 500;
+const vahaOmylu = o => Math.exp((o[5] - data.uhozu) / DOZNENI);
+function skupinyChyb() {
+  const skupiny = {};
+  for (const o of data.omyly) {
+    const s = skupiny[pricina(o)] ??= { podil: 0, pary: {}, znaky: {} }, v = vahaOmylu(o), [c, z] = o;
+    s.podil += v / DOZNENI; s.pary[c + z] = (s.pary[c + z] || 0) + v; s.znaky[c] = (s.znaky[c] || 0) + v;
+  }
+  return Object.entries(skupiny).map(([druh, s]) => ({ druh, ...s }));
+}
+// Příčiny od nejčastější, „Ostatní“ vždy poslední. Pod deset chyb by šlo jen o náhodu, pod dvě promile o výjimku.
 function rozborChyb() {
   if (data.omyly.length < 10) return [];
-  const skupiny = {};
-  for (const o of data.omyly) (skupiny[pricina(o)] ??= []).push(o);
-  return Object.entries(skupiny).filter(([, o]) => o.length > 1 && o.length >= .05 * data.omyly.length).sort((a, b) => (a[0] === 'jine') - (b[0] === 'jine') || b[1].length - a[1].length).map(([druh, o]) => {
-    const pocty = {}, znaky = {};
-    for (const [c, z] of o) { pocty[c + z] = (pocty[c + z] || 0) + 1; znaky[c] = (znaky[c] || 0) + 1; }
-    const nej = x => Object.keys(x).sort((a, b) => x[b] - x[a]);
-    return { druh, podil: Math.round(100 * o.length / data.omyly.length), pary: nej(pocty).slice(0, 3).map(p => [...p]), znaky: nej(znaky).filter(z => z !== ' ').slice(0, 5) };
-  });
+  const nej = x => Object.keys(x).sort((a, b) => x[b] - x[a]);
+  return skupinyChyb().filter(s => s.podil >= .002).sort((a, b) => (a.druh === 'jine') - (b.druh === 'jine') || b.podil - a.podil)
+    .map(s => ({ ...s, pary: nej(s.pary).slice(0, 3).map(p => [...p]), znaky: nej(s.znaky).filter(z => z !== ' ').slice(0, 5) }));
 }
 
 /* ---------- Tvorba textů ---------- */
+// Paměť jednoho cvičení: kolikrát a kde naposledy byl cíl, která písmena už byla a kolik znaků se vytvořilo.
+let procvicene = new Map(), naposledCil = new Map(), pokryto = {}, delkaProudu = 0, kusu = 0, pouziteKousky = new Set();
+function novyProud() { procvicene = new Map(); naposledCil = new Map(); pokryto = {}; delkaProudu = kusu = 0; pouziteKousky = new Set(); }
 const umi = id => data.nej['l:' + id]?.presnost >= 95;
 
 function slovaLekce(i) {
@@ -1620,35 +1689,95 @@ function zasoba(r) {
   for (const x of [...(r.znaky || []), ...(r.pary || []).join('')]) z.add(x);
   return z;
 }
-// Znak -> důležitost: 2 = teď slabý, 0.7 = je čas si ho zopakovat.
-function slabaMista(r, zname) {
-  if (r.pary) return new Map();
-  if (r.znaky) return new Map(r.znaky.map(z => [z, 2]));
-  const vse = nejslabsi().filter(k => zname.has(k.z)), slabe = vse.filter(k => k.w > .25).slice(0, 5);
-  const naRade = vse.filter(k => !slabe.includes(k) && (k.kdy || '') <= datum()).sort((a, b) => (a.kdy || '').localeCompare(b.kdy || ''));
-  return new Map([...slabe.map(k => [k.z, 2]), ...naRade.slice(0, 5 - slabe.length).map(k => [k.z, .7])]);
+// Vybrané znaky se během cvičení i při „Znovu“ mění: nová chyba přibude, znak s pěti čistými úhozy odejde.
+function vybraneZnaky(r) {
+  const chybne = Object.keys(relace).filter(z => relace[z].chyb && z !== ' ' && naklavesnici(z) && data.klavy[z].chyby >= .03).sort((a, b) => data.klavy[b].chyby - data.klavy[a].chyby);
+  return [...new Set([...chybne, ...(r.znaky || []).filter(z => !(relace[z]?.n >= 5))])].slice(0, 5);
 }
-// Rozcvička prstů jen u opravdu slabých kláves, střídavě s klávesou, se kterou se pletou.
-function dril(r) {
-  if (r.pary) return r.pary.flatMap(p => [p.repeat(2), p.repeat(3)]);
-  const zname = zasoba(r), mala = [...zname].filter(z => /^\p{Ll}$/u.test(z));
-  return [...slabaMista(r, zname)].filter(([, v]) => v === 2).flatMap(([z]) => { const p = nejcastejsiZamena(z) || nahodne(mala.filter(x => x !== z)) || 'f'; return [z.repeat(3), z + p + z + p]; });
+/* Slabá místa: jeden proud slov, ve kterém se střídají všechny chyby najednou. Žádné drily a bloky: jeden cíl za druhým se plete a drží déle.
+   Text se dopisuje těsně před psaním, takže se řídí i chybami z posledních slov. */
+// Jak moc znak nebo dvojice potřebuje procvičit, zvlášť za chyby a za pomalost.
+function potreba() {
+  const stred = median(nejpomalejsi().map(k => k.ms));
+  return c => {
+    const k = (c.length === 2 ? data.dvojice : data.klavy)[c] || { n: 0, ms: 0 }, bezne = c.length === 2 ? k.n >= 3 && stred : beznaRychlost(c);
+    // Aktuální chyba předběhne staré. Série čistých úhozů starou chybu rychle odsune, i když je její průměr ještě vysoký.
+    return { chyby: (c.length === 2 ? 2 : 4) * (k.chyby || 0) * Math.max(.3, .8 ** (k.serie || 0)) + (cerstvaChyba(c) ? .5 : 0), ms: k.ms && bezne ? Math.max(0, k.ms / bezne - 1) : 0 };
+  };
 }
-// Text přibývá po kouscích podle posledních úhozů, takže nová chyba se vrátí ještě v tomtéž cvičení.
-function kousek(r) {
-  const zname = zasoba(r), dulezite = slabaMista(r, zname);
-  const pary = r.pary || nejpomalejsi().filter(p => [...p.d].every(z => zname.has(z))).slice(0, 3).map(p => p.d);
-  const pletou = [...dulezite.keys()].map(z => [z, nejcastejsiZamena(z)]).filter(([, p]) => p);
-  // Druhá mocnina: slovo se dvěma slabými písmeny má výrazně přednost před slovem s jedním.
-  const vaha = s => ([...s].reduce((a, z) => a + (dulezite.get(z) || 0), 0) / s.length + pary.filter(p => s.includes(p)).length * (r.pary ? 1 : .2)
-    + pletou.filter(([z, p]) => s.includes(z) && s.includes(p)).length * .5) ** 2 + .001;
-  const vsechna = jenZ(r.pary ? [...SLOVA, ...ANGLICKA_SLOVA] : SLOVA, zname), nedavna = new Set(pouzita.slice(-Math.min(120, vsechna.length >> 1))), cerstva = vsechna.filter(s => !nedavna.has(s));
-  let slova = (cerstva.length >= 8 && !r.pary ? cerstva : vsechna).map(s => [Math.random() ** (1 / vaha(s)), s]).sort((a, b) => b[0] - a[0]).slice(0, 8).map(x => x[1]);
-  pouzita = [...pouzita, ...slova].slice(-3000);
-  if (!slova.length) slova = opakuj(8, () => skupina([...zname].filter(z => z !== ' ')));
-  if (r.typ === 'bezkonce') slova = ozdob(slova);
-  const ostatni = zamichej([...dulezite.keys()].filter(z => !/\p{Ll}/u.test(z))).slice(0, 2).flatMap(z => opakuj(skupinaZnaku(z) === '.' ? 1 : 2, () => ukazkaZnaku(z, zname, vsechna)));
-  return zamichej([...slova, ...ostatni]).join(' ');
+const CIL_OD = .2;
+// Všechny klávesy a dvojice, které chybují nebo zdržují. Přednost mají chybné klávesy nejčastější příčiny a nejchybovějšího prstu.
+function cile(r, zname = zasoba(r)) {
+  const p = potreba(), zPriciny = rozborChyb()[0]?.znaky.slice(0, 2) || [], prst = stavPrstu().reduce((a, x, i, vse) => x.chyby > vse[a].chyby ? i : a, 0);
+  const prednost = z => data.klavy[z]?.chyby >= .03 ? .2 * zPriciny.includes(z) + .2 * (klavesy.get(z)?.prst === prst) : 0;
+  const vse = [...Object.keys(data.klavy).filter(z => z !== ' ' && data.klavy[z].n >= 5 && zname.has(z) && naklavesnici(z)), ...Object.keys(data.dvojice).filter(d => DVOJICE_SLOV.has(d) && [...d].every(z => zname.has(z)))]
+    .map(c => { const { chyby, ms } = p(c); return [c, chyby + ms + prednost(c)]; });
+  // Co si člověk vybral v Rozboru, má přednost, dokud to nezvládne. Ostatní chyby se prokládají i tam.
+  const vybrane = r.pary || (r.znaky ? vybraneZnaky(r) : []), vaha = new Map(vse.filter(([, w]) => w > CIL_OD).sort((a, b) => b[1] - a[1]).slice(0, 30));
+  for (const c of vybrane) if (vaha.has(c) || (procvicene.get(c) || 0) < 6) vaha.set(c, 3);
+  return new Map([...vaha].sort((a, b) => b[1] - a[1]));
+}
+const CETNOST = {};
+for (const z of SLOVA.join('')) CETNOST[z] = (CETNOST[z] || 0) + 1;
+const NEJCETNEJSI = Math.max(...Object.values(CETNOST));
+/* Další slova nebo věty. Každý cíl má zásluhu podle toho, jak moc je potřeba a jak dlouho v textu nebyl: hned po sobě nulovou, po šedesáti znacích plnou.
+   K tomu malý příspěvek písmen, která v tomhle cvičení ještě nebyla, aby se ukázaly i nové chyby. */
+function vyberProud(zdroj, vaha, n, id = x => x, podil = .5) {
+  const kdy = new Map(pouzita.map((x, i) => [x, i])), nove = [], vybrane = [];
+  const stare = zdroj.filter(s => kdy.has(id(s)) || (nove.push(s), false)).sort((a, b) => kdy.get(id(a)) - kdy.get(id(b)));
+  // Nabízí se jen nejdéle nepoužitá část zásoby, takže se nic brzy nevrátí.
+  const nabidka = [...nove, ...stare].slice(0, Math.max(n, Math.floor(zdroj.length * podil)));
+  const odstup = c => naposledCil.has(c) ? Math.min(1, Math.max(0, delkaProudu - naposledCil.get(c) - 8) / 52) ** 2 : 1;
+  while (vybrane.length < n && nabidka.length) {
+    const zasluha = new Map([...vaha].map(([c, w]) => [c, Math.sqrt(w) * odstup(c)]).filter(([, w]) => w));
+    const body = s => {
+      let b = 0;
+      for (const [c, w] of zasluha) if (s.includes(c)) b += w;
+      for (const z of new Set(s)) b += .25 * Math.sqrt((CETNOST[z] || 0) / NEJCETNEJSI) / (1 + (pokryto[z] || 0)) ** 2;
+      return b / (s.length + 3) * (.8 + .4 * Math.random());
+    };
+    const [i] = opakuj(Math.min(250, nabidka.length), () => Math.floor(Math.random() * nabidka.length)).map(i => [i, body(nabidka[i])]).reduce((a, x) => x[1] > a[1] ? x : a), [s] = nabidka.splice(i, 1);
+    vybrane.push(s); pouzita.push(id(s)); zaznamenejCile(s, vaha);
+  }
+  pouzita = pouzita.slice(-3000);
+  return vybrane;
+}
+function zaznamenejCile(s, vaha) {
+  for (const z of s) pokryto[z] = (pokryto[z] || 0) + 1;
+  for (const c of vaha.keys()) if (s.includes(c)) { naposledCil.set(c, delkaProudu + s.lastIndexOf(c)); procvicene.set(c, (procvicene.get(c) || 0) + 1); }
+  delkaProudu += s.length + 1;
+}
+// Věty testů, každá s označením, pod kterým si aplikace pamatuje použití.
+const VETY_TESTU = new Map(PRIBEHY.flatMap((tema, t) => tema.flatMap((vety, i) => vety.map((v, j) => [v, `#${t}.${i}.${j}`]))));
+// Složená věta: kombinací jsou statisíce, takže se test nejde naučit nazpaměť. Kousek věty se v jednom testu neopakuje.
+function slozenaVeta(zname, vaha) {
+  const volne = pole => { const v = pole.filter(x => !pouziteKousky.has(x)); return v.length > 3 ? v : pole; }, co = volne(KOUSKY.co), kde = volne(KOUSKY.kde);
+  const vety = jenZ(opakuj(120, () => {
+    const [a, b] = zamichej(KOUSKY.jmeno), [x, y] = zamichej(co), m = nahodne(kde);
+    return nahodne([`${a} ${x} ${m}.`, `${velke(m)} ${b} ${x}.`, `${a} ${x}, ${b} ${y}.`, `${a} ${x} a ${b} ${y} ${m}.`]);
+  }), zname);
+  if (!vety.length) return null;
+  const [veta] = vyberProud(vety, vaha, 1);
+  for (const x of [...KOUSKY.co, ...KOUSKY.kde]) if (veta.toLowerCase().includes(x)) pouziteKousky.add(x);
+  return veta;
+}
+// Kousek proudu: tři slova. V testu po všech lekcích se střídá věta, pět slov podle chyb, složená věta a zase slova.
+function kus(r) {
+  const zname = zasoba(r), vaha = cile(r, zname);
+  const vetny = r.typ === 'test' && umiVse(), poradi = vetny ? kusu++ % 4 : 1;
+  const slozena = poradi === 2 && slozenaVeta(zname, vaha);
+  if (slozena) return slozena;
+  if (poradi === 0) {
+    const [a, b] = zamichej(KOUSKY.jmeno), vety = [...VETY_TESTU.keys()].filter(v => jenZ([v.replace(/\{[ab]\}/g, '')], zname).length);
+    if (vety.length) return vyberProud(vety, vaha, 1, v => VETY_TESTU.get(v), .25)[0].replaceAll('{a}', a).replaceAll('{b}', b);
+  }
+  // Klávesy, které je čas si zopakovat, i když zrovna nechybují.
+  for (const z in data.klavy) if (z !== ' ' && !vaha.has(z) && zname.has(z) && data.klavy[z].kdy <= datum()) vaha.set(z, .1);
+  const zdroj = jenZ(r.typ === 'test' ? slovaOpakovani() : [...SLOVA, ...ANGLICKA_SLOVA.filter(s => r.pary?.some(p => s.includes(p)))], zname);
+  if (!zdroj.length) return opakuj(3, () => skupina(zname.size > 1 ? [...zname].filter(z => z !== ' ') : 'fjdk')).join(' ');
+  const slova = vyberProud(zdroj, vaha, vetny ? 5 : 3), jine = [...vaha.keys()].filter(c => !/\p{Ll}/u.test(c) && (!naposledCil.has(c) || delkaProudu - naposledCil.get(c) > 40));
+  if (jine.length) { const u = ukazkaZnaku(jine[0], zname, zdroj); zaznamenejCile(u, vaha); slova.splice(1, 0, u); }
+  return (r.typ === 'slabiny' || vetny ? slova : ozdob(slova)).join(' ');
 }
 // Číslici procvičí skupina čísel, velké písmeno slovo, znaménko krátká věta.
 function ukazkaZnaku(z, zname, slova) {
@@ -1660,11 +1789,10 @@ function ukazkaZnaku(z, zname, slova) {
 function vytvorText(r) {
   if (r.typ === 'vlastni') return ocisti(data.vlastni);
   if (r.typ === 'test') {
-    // Test bere jen to, co už je v prošlých lekcích: nejdřív slova, po velkých písmenech věty.
-    const zdroj = () => umiVse() ? jenZ(pribeh(), znamo()) : slovaZnama(60);
-    let t = [];
-    while (t.join(' ').length < r.min * 900) t.push(...zdroj().concat(slovaOpakovani().length ? [] : ['fjdk']));
-    return t.join(' ');
+    // Test bere jen to, co už je v prošlých lekcích: nejdřív slova, po velkých písmenech věty. Přednost mají ty s aktuálními chybami.
+    let t = kus(r);
+    while (t.length < 250) t += ' ' + kus(r);
+    return t;
   }
   // Dokud nejsou prošlá všechna písmena, jsou to jen běžná slova z těch známých.
   if (r.typ === 'anglicky') return (umiVse() ? jenZ(pribeh(ANGLICKY, 'en#', ANGLICKA_JMENA), znamo()) : cerstve(jenZ(ANGLICKA_SLOVA, znamo()), 40)).join(' ');
@@ -1673,7 +1801,11 @@ function vytvorText(r) {
     const pary = nejpomalejsi().slice(0, 15).map(p => p.d), kolik = s => pary.filter(p => s.includes(p)).length;
     return cerstve(zamichej(slovaOpakovani().filter(s => s.length > 3)).sort((a, b) => kolik(b) - kolik(a)).slice(0, 48), 12).map(s => `${s} ${s} ${s}`).join(' ');
   }
-  if (r.typ === 'slabiny' || r.typ === 'bezkonce') return [...dril(r), kousek(r), kousek(r)].join(' ');
+  if (r.typ === 'slabiny' || r.typ === 'bezkonce') {
+    let t = kus(r);
+    while (t.length < 45) t += ' ' + kus(r);
+    return t;
+  }
   const l = LEKCE[r.i];
   if (l.id === 'text') return pribeh().join(' ');
   if (l.vety) return cerstve(zdrojLekce(r.i, l.pocet), l.pocet).join(' ');
@@ -1707,7 +1839,7 @@ function minutKroku(r) {
 // Plán: co je dnes hotové, a k tomu tolik dalších kroků, aby to dalo celý denní cíl. Počítá se skutečný čas, i z nedokončených pokusů.
 function denniPlan() {
   const dnesni = data.historie.filter(h => h.d === datum() && h.p != null && (!h.t.startsWith('l:') || h.p >= 95));
-  const druh = t => t.startsWith('test') ? 'test' : t === 'bezkonce' ? 'slabiny' : t;
+  const druh = t => t.startsWith('test') && nove.length ? 'test' : t === 'bezkonce' ? 'slabiny' : t;
   const plan = dnesni.map(h => {
     const i = LEKCE.findIndex(l => 'l:' + l.id === h.t), typ = h.t.startsWith('test') ? 'test' : h.t;
     return { r: i >= 0 ? { typ: 'lekce', i } : typ === 'test' ? { typ, min: +h.t.slice(-1) } : { typ }, popis: nazevZaznamu(h.t), hotovo: true };
@@ -1718,10 +1850,13 @@ function denniPlan() {
   const splneno = dnesni.map(h => druh(h.t));
   let zbyva = data.nast.minuty - sekundyDne(datum()) / 60;
   // Kolo střídá slabá místa, novou lekci, opakování a test. Každá nová lekce přijde o kolo později ještě jednou, víckrát ne.
+  // Po všech lekcích se učí v testech: minuta na rozehřátí, potom 3 a 5 minut, za které se každá chyba vrátí víc než desetkrát. Mezi nimi krátký krok na rychlost nebo jiný text.
   for (let kolo = 0; zbyva > 0 && kolo < 40; kolo++) {
     const lekce = (i, popis) => i == null ? [] : [{ r: { typ: 'lekce', i }, popis: popis + LEKCE[i].nazev }];
     const krok = r => lze(r) ? [{ r, popis: nazevRezimu(r) }] : [];
-    for (const k of [
+    for (const k of !nove.length ? [
+      ...kolo ? [] : krok({ typ: 'test', min: 1 }), ...krok({ typ: 'test', min: 3 }), ...krok({ typ: 'sprinty' }), ...krok({ typ: 'test', min: 5 }), ...krok({ typ: kolo % 2 ? 'anglicky' : 'slabiny' }),
+    ] : [
       ...krok({ typ: 'slabiny' }), ...lekce(nove[kolo], 'Nová lekce: '), ...krok({ typ: umiVse() ? 'sprinty' : 'opakovani' }),
       ...lekce(nove[kolo - 1], 'Zopakovat: '), ...krok({ typ: 'anglicky' }), ...krok({ typ: 'test', min: [1, 3, 5][Math.min(kolo, 2)] }),
     ]) {
@@ -1769,8 +1904,10 @@ const seznamLekci = () => LEKCE.map((l, i) => {
 });
 // Vedle klávesnice jen to, co se hodí hned po dopsání. Výběr všeho je v přehledu.
 function rychleAkce() {
-  const dalsi = dalsiTrenink(), min = { typ: 'test', min: 1 }, videne = new Set();
-  return [['Znovu', rezim], [dalsi.popis, dalsi.r], ...[{ typ: 'slabiny' }, { typ: 'opakovani' }, min, { typ: 'bezkonce' }, { typ: 'anglicky' }].filter(lze).map(r => [nazevRezimu(r), r])]
+  const dalsi = dalsiTrenink(), testy = [1, 3, 5].map(min => ({ typ: 'test', min })), videne = new Set();
+  // Po všech lekcích jsou hlavní testy, před tím stačí minutový.
+  const nabidka = LEKCE.every(l => umi(l.id)) ? [...testy.slice(1), testy[0], { typ: 'sprinty' }, { typ: 'slabiny' }] : [{ typ: 'slabiny' }, { typ: 'opakovani' }, testy[0], { typ: 'bezkonce' }, { typ: 'anglicky' }];
+  return [['Znovu', rezim], [dalsi.popis, dalsi.r], ...nabidka.filter(lze).map(r => [nazevRezimu(r), r])]
     .filter(([, r]) => !videne.has(klic(r)) && videne.add(klic(r)))
     .map(([popis, r]) => tlacitko(popis, r, { cely: true }));
 }
@@ -1794,6 +1931,7 @@ function serie(dny) {
 const DELKA_SLABIN = 300;
 const hodiny = () => pauza || performance.now();
 let rezim, text, spany, pozice, napsane, videne, chyby, cas, posledni, start, hotovo, hlavniAkce;
+let sledovane = new Map(), predTim; // cíle na obrazovce, snímek před cvičením
 let relace = {}, pauza = 0; // pauza = čas, kdy se otevřel dialog
 let shift = null, caps = false, posledniKlavesa = null, zpravaDo = 0, tikani = 0, odpocet = 0;
 
@@ -1894,8 +2032,37 @@ function ukazCisla() {
   $('postup').style.transform = `scaleX(${hotovo ? 1 : rezim.typ === 'test' ? ubehlo / rezim.min / 60000 : bezkonce ? 0 : pozice / Math.max(text.length, rezim.typ === 'slabiny' ? DELKA_SLABIN : 0)})`;
 }
 
+/* Živá data: každý cíl ukazuje, kde byl před cvičením a kde je teď. */
+const maCile = () => ['slabiny', 'bezkonce', 'test'].includes(rezim.typ);
+const vNastaveni = x => x.toLocaleString(data.nast.jazyk, { maximumFractionDigits: 1 });
+const hodnotou = (x, mira) => mira === 'ms' ? Math.round(x) + ' ms' : vNastaveni(x * 100) + ' %';
+// Zlepšení je vždycky pokles: míň chyb, kratší čas.
+const smerZmeny = (driv, ted, mira) => hodnotou(driv, mira) === hodnotou(ted, mira) ? '' : ted < driv ? 'lepsi' : 'horsi';
+function predPo(driv, ted, mira) {
+  const smer = driv == null ? '' : smerZmeny(driv, ted, mira);
+  return [...smer ? [prvek('span', { className: 'driv', textContent: hodnotou(driv, mira).replace(/ \D+$/, '') }), ' → '] : [], prvek('b', { className: smer, textContent: hodnotou(ted, mira) })];
+}
+function rozdil(driv, ted, mira) {
+  const smer = driv == null ? '' : smerZmeny(driv, ted, mira);
+  return smer ? prvek('small', { className: smer, textContent: (ted < driv ? '−' : '+') + (mira === 'ms' ? Math.round(Math.abs(ted - driv)) : vNastaveni(Math.abs(ted - driv) * 100)) }) : '';
+}
+function pridejCile() {
+  if (!maCile()) return;
+  const p = potreba();
+  for (const c of cile(rezim).keys()) if (sledovane.size < 6 && !sledovane.has(c)) sledovane.set(c, p(c).chyby >= p(c).ms ? 'chyby' : 'ms');
+}
+function ukazCile() {
+  if (!maCile()) return;
+  const p = potreba();
+  $('cile').replaceChildren(...[...sledovane].map(([c, mira]) => {
+    const kde = z => (c.length === 2 ? z.dvojice : z.klavy)[c], ted = kde(data);
+    return prvek('li', { className: ted && p(c)[mira] <= CIL_OD && ted[mira] <= (kde(predTim)?.[mira] ?? 0) ? 'zvladnuto' : '' }, ...[...c].map(klavesaTextu), prvek('span', {}, ...ted ? predPo(kde(predTim)?.[mira], ted[mira] || 0, mira) : ['–']));
+  }));
+}
+
 function ukazStav() {
   ukazCisla();
+  ukazCile();
   ukazKlavesu();
   const s = spany[pozice];
   if (s) $('okno').scrollTop = s.offsetTop - parseFloat(getComputedStyle($('okno')).lineHeight);
@@ -1911,6 +2078,7 @@ function prerus() {
 // Volající předtím zavolá obnov(true). Tady by přepsalo výsledek, který dokonci() právě zapsalo.
 function zapisHistorii(p, r) {
   naplanujKlavesy();
+  if (data.pred?.d !== datum()) data.pred = { d: datum(), ...predTim };
   data.historie.push({ d: datum(), t: klic(rezim), p, r, s: Math.round(cas / 1000) });
   data.historie = data.historie.slice(-3000);
   uloz();
@@ -1919,8 +2087,10 @@ function zapisHistorii(p, r) {
 function zacni(r, fokus = true) {
   if (rezim) prerus();
   obnov();
-  rezim = r; relace = {};
+  rezim = r; relace = {}; novyProud(); sledovane = new Map();
+  predTim = snimek();
   text = vytvorText(r);
+  $('cile').hidden = !maCile(); pridejCile();
   pozice = 0; napsane = []; videne = new Set(); chyby = new Set();
   cas = posledni = start = zpravaDo = 0; hotovo = false; zavahal = -1;
   spany = [...text].map(z => prvek('span', { textContent: z }));
@@ -1969,6 +2139,7 @@ function dokonci() {
   const lepsi = jeLepsi(k, p, r, stary);
   if (lepsi) data.nej[k] = { presnost: p, rychlost: r };
   const cilDne = data.nast.minuty * 60, pred = sekundyDne(datum());
+  if (rezim.znaky) rezim = { ...rezim, znaky: vybraneZnaky(rezim) }; // „Znovu“ naváže na chyby z tohoto cvičení
   zapisHistorii(p, r);
   ukazBok();
   // Jednou denně, ve chvíli splnění cíle: kruh se dotáhne a poskočí.
@@ -1998,7 +2169,21 @@ function dokonci() {
     prvek('dl', {}, udaj('přesnost', p + ' %'), udaj('úhozů za minutu', r), udaj('čas', `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)),
     stopa(text.slice(od, pozice), i => chyby.has(od + i)),
     prvek('p', {}, ...sKlavesami((chybne.length ? 'Prázdná políčka ve stopě jsou chyby. ' : '') + (chybne.length ? `Nejvíc chyb: ${chybne.map(c => `{${c}}`).join(' ')}` : 'Bez jediné chyby.'))), prvek('p', {}, ...sKlavesami('{Enter} spustí zvýrazněnou volbu.')),
+    ...zmenyCviceni(),
     prvek('div', { className: 'tlacitka' }, ...volby.map(([popis, akce], i) => prvek('button', { className: 'tl' + (i ? '' : ' hlavni'), textContent: popis, onclick: akce }))));
+}
+
+// Tři největší změny v příčinách, prstech a dvojicích proti stavu před cvičením.
+function zmenyCviceni() {
+  const po = snimek(), bez = predTim;
+  const tri = pole => pole.filter(([, driv, ted, mira]) => Math.abs(ted - driv) >= (mira === 'ms' ? .04 * driv : .003)).sort((a, b) => Math.abs(b[2] - b[1]) / (b[1] + .01) - Math.abs(a[2] - a[1]) / (a[1] + .01)).slice(0, 3);
+  const skupiny = [
+    ['Příčiny', tri(Object.keys({ ...bez.priciny, ...po.priciny }).map(d => [sKlavesami(PRICINY[d][0]), bez.priciny[d] || 0, po.priciny[d] || 0, 'chyby']))],
+    ['Prsty', tri(po.prsty.map((x, i) => { const y = bez.prsty[i], mira = Math.abs(x.chyby - y.chyby) >= .003 ? 'chyby' : 'ms'; return [[PRSTY[i]], y[mira], x[mira], mira]; }).filter((_, i) => bez.prsty[i].n >= 10))],
+    ['Dvojice', tri(Object.entries(po.dvojice).filter(([d, x]) => x.n >= 3 && bez.dvojice[d]?.n >= 3).map(([d, x]) => [[...d].map(klavesaTextu), bez.dvojice[d].ms, x.ms, 'ms']))],
+  ].filter(([, radky]) => radky.length);
+  return skupiny.length ? [prvek('div', { className: 'zmeny' }, ...skupiny.map(([nazev, radky]) => prvek('section', {}, prvek('h4', { textContent: nazev }),
+    prvek('ul', {}, ...radky.map(([popis, driv, ted, mira]) => prvek('li', {}, prvek('span', {}, ...popis), prvek('span', {}, ...predPo(driv, ted, mira))))))))] : [];
 }
 
 const casVyprsel = () => rezim.typ === 'test' && hodiny() - start >= rezim.min * 60000;
@@ -2024,17 +2209,23 @@ function napsano(znak) {
   if (prvniPokus) {
     // Skládaný znak jsou dva úhozy, proto se čas dělí.
     const ms = spravne && mezi && mezi < 3000 ? mezi / (SKLADANE[cil] ? 2 : 1) : 0;
+    data.uhozu++;
     if (!spravne) {
       const bezne = data.klavy[cil]?.ms || beznaRychlost(cil);
-      data.omyly = [...data.omyly, [cil, znak, text[pozice - 1] || '', text[pozice + 1] || '', +(mezi > 0 && mezi < .7 * bezne)]].slice(-150);
+      data.omyly = [...data.omyly, [cil, znak, text[pozice - 1] || '', text[pozice + 1] || '', +(mezi > 0 && mezi < .7 * bezne), data.uhozu]].slice(-150);
     }
+    zapisPrst(cil, spravne ? 0 : 1, ms); // před klávesou: první výpočet prstu z kláves by jinak úhoz počítal dvakrát
     zapisKlavesu(cil, spravne ? 0 : 1, ms, znak);
     const d = text.slice(pozice - 1, pozice + 1);
-    if (ms && pozice && /^\p{L}{2}$/u.test(d) && !chyby.has(pozice - 1)) zapisDvojici(d.toLowerCase(), ms);
+    if (pozice && DVOJICE_SLOV.has(d.toLowerCase())) {
+      zapisChybuDvojice(d.toLowerCase(), +!spravne);
+      if (ms && !chyby.has(pozice - 1)) zapisDvojici(d.toLowerCase(), ms);
+    }
   }
   if (!spravne && !rozjete) chyby.add(pozice);
   if (spravne || data.nast.oprava === 'backspace') napsane[pozice++] = znak;
-  if ((rezim.typ === 'bezkonce' || rezim.typ === 'slabiny' && text.length < DELKA_SLABIN) && text.length - pozice < 120) pridejText(kousek(rezim));
+  const zbyvaTextu = text.length - pozice;
+  if (rezim.typ === 'test' ? zbyvaTextu < 150 : zbyvaTextu < 30 && (rezim.typ === 'bezkonce' || rezim.typ === 'slabiny' && text.length < DELKA_SLABIN && (text.length < 150 || cile(rezim).size))) { pridejText(kus(rezim)); pridejCile(); }
   obarvi(predchozi); obarvi(pozice);
 
   if (data.nast.zvuk === 'vse' && spravne) zvuk(320, .04, .05, 'triangle');
@@ -2458,50 +2649,41 @@ function ukazKalendar() {
 function ukazPriciny() {
   const rozbor = rozborChyb();
   $('priciny').replaceChildren(...rozbor.map(({ druh, podil, pary, znaky }) => prvek('li', {},
-    prvek('span', { className: 'podil', textContent: podil + ' %' }),
+    prvek('span', { className: 'podil', }, hodnotou(podil, 'chyby'), rozdil(data.pred && (data.pred.priciny[druh] || 0), podil, 'chyby')),
     prvek('h3', {}, ...sKlavesami(PRICINY[druh][0]), prvek('span', {}, ...sKlavesami(pary.map(([c, z]) => `{${z}} místo {${c}}`).join(', ')))),
     ...znaky.length ? [prvek('button', { className: 'tl', textContent: 'Procvičit', ariaLabel: `Procvičit: ${bezKlaves(PRICINY[druh][0])}`, onclick: () => zacni({ typ: 'slabiny', znaky }) })] : [],
     prvek('p', {}, ...sKlavesami(PRICINY[druh][1])))));
-  if (!rozbor.length) $('priciny').append(prvek('li', { textContent: 'Rozbor se ukáže po deseti chybách.' }));
-  const mereno = data.omyly.filter(o => o.length > 4), spech = Math.round(100 * mereno.filter(o => o[4]).length / mereno.length);
+  if (!rozbor.length) $('priciny').append(prvek('li', { textContent: data.omyly.length < 10 ? 'Rozbor se ukáže po deseti chybách.' : 'Žádná příčina teď nepřevažuje.' }));
+  const mereno = data.omyly.filter(o => o[4] != null), soucet = pole => pole.reduce((a, o) => a + vahaOmylu(o), 0), spech = Math.round(100 * soucet(mereno.filter(o => o[4])) / soucet(mereno));
   $('spech').textContent = mereno.length < 10 || spech < 30 ? '' : `${spech} % chyb přišlo po úhozu výrazně rychlejším, než je u té klávesy obvyklé. Zkus schválně zpomalit.`;
 }
 function ukazPrsty() {
-  const soucet = PRSTY.map(() => ({ n: 0, chyby: 0, ms: 0 }));
-  for (const [z, k] of Object.entries(data.klavy)) {
-    const s = soucet[klavesy.get(z)?.prst];
-    if (!s || !k.ms) continue;
-    s.n += k.n; s.chyby += k.n * k.chyby; s.ms += k.n * k.ms;
-  }
-  const max = Math.max(.05, ...soucet.map(s => s.n ? s.chyby / s.n : 0));
+  const stav = stavPrstu(), max = Math.max(.05, ...stav.map(s => s.chyby));
   const slabe = nejslabsi().filter(k => k.w > .2);
-  $('prehledPrstu').replaceChildren(radekPrehledu('zahlavi', ['Prst'], null, 'Chyby', 'Čas úhozu', ['Nejslabší']), ...soucet.map((s, i) => {
+  $('prehledPrstu').replaceChildren(radekPrehledu('zahlavi', ['Prst'], null, 'Chyby', 'Čas úhozu', ['Nejslabší']), ...stav.map((s, i) => {
+    const driv = data.pred?.prsty[i];
     const znaky = slabe.filter(k => klavesy.get(k.z)?.prst === i).slice(0, 3).map(k => k.z);
-    return radekPrehledu('f' + Math.min(i, 7 - i), [prvek('b', { textContent: PRSTY[i] })], s.n ? s.chyby / s.n / max : 0, s.n ? Math.round(100 * s.chyby / s.n) + ' %' : '–', s.n ? Math.round(s.ms / s.n) + ' ms' : '',
+    return radekPrehledu('f' + Math.min(i, 7 - i), [prvek('b', { textContent: PRSTY[i] })], s.chyby / max, s.n ? [rozdil(driv?.chyby, s.chyby, 'chyby'), hodnotou(s.chyby, 'chyby')] : '–', s.n ? [rozdil(driv?.ms, s.ms, 'ms'), hodnotou(s.ms, 'ms')] : '',
       znaky.map(klavesaTextu), znaky.length && { typ: 'slabiny', znaky }, PRSTY[i]);
   }));
 }
 function radekPrehledu(className, nazev, podil, a, b, znaky, r, popis) {
   const pruh = prvek(podil == null ? 'span' : 'i');
   if (podil != null) pruh.style.width = podil * 100 + '%';
-  return prvek('div', { className }, prvek('span', { className: 'znaky' + (podil == null ? ' nazev' : '') }, ...nazev), pruh, prvek('span', { className: 'cislo', textContent: a }), prvek('span', { className: 'cislo', textContent: b }),
+  return prvek('div', { className }, prvek('span', { className: 'znaky' + (podil == null ? ' nazev' : '') }, ...nazev), pruh, prvek('span', { className: 'cislo' }, ...[a].flat()), prvek('span', { className: 'cislo' }, ...[b].flat()),
     prvek('span', { className: 'znaky' }, ...znaky), ...r ? [prvek('button', { className: 'tl', textContent: 'Procvičit', ariaLabel: 'Procvičit: ' + popis, onclick: () => zacni(r) })] : []);
 }
-// Dvojice aspoň o desetinu pomalejší než prostřední z nich.
+// Dvojice aspoň o desetinu pomalejší než prostřední z nich, pod nimi ty, které se tréninkem srovnaly.
 function ukazDvojice() {
   const vse = nejpomalejsi(), stred = median(vse.map(k => k.ms)), pomale = vse.filter(k => k.ms > stred * 1.1).slice(0, 6);
+  const driv = data.pred?.dvojice || {}, stredDriv = median(Object.values(driv).filter(k => k.n >= 3).map(k => k.ms));
+  const srovnane = vse.filter(k => k.ms <= stred * 1.1 && driv[k.d]?.n >= 3 && driv[k.d].ms > stredDriv * 1.1 && driv[k.d].ms > k.ms).sort((a, b) => a.ms - driv[a.d].ms - (b.ms - driv[b.d].ms)).slice(0, 4);
   $('procvicDvojice').hidden = !pomale.length;
   $('procvicDvojice').onclick = () => zacni({ typ: 'slabiny', pary: pomale.map(k => k.d) });
-  if (!pomale.length) return $('dvojice').replaceChildren(prvek('p', { textContent: vse.length ? 'Žádná dvojice tě teď výrazně nezdržuje.' : 'Zatím bez dat.' }));
-  $('dvojice').replaceChildren(radekPrehledu('zahlavi', ['Dvojice'], null, 'Čas', 'Proti běžné', []), ...pomale.map(k =>
-    radekPrehledu(barvaKlavesy(k.d[1]), [...k.d].map(klavesaTextu), k.ms / pomale[0].ms, Math.round(k.ms) + ' ms', `+${Math.round((k.ms / stred - 1) * 100)} %`, [], { typ: 'slabiny', pary: [k.d] }, k.d)));
-}
-
-function zmenaKlavesy(k) {
-  const stary = k.vyvoj?.find(v => v[0] < datum());
-  if (!stary) return 'zatím nevím';
-  const d = Math.round((k.chyby - stary[1]) * 100);
-  return !d ? 'beze změny' : d < 0 ? `lepší o ${-d} %` : `horší o ${d} %`;
+  if (!pomale.length && !srovnane.length) return $('dvojice').replaceChildren(prvek('p', { textContent: vse.length ? 'Žádná dvojice tě teď výrazně nezdržuje.' : 'Zatím bez dat.' }));
+  const max = (pomale[0] || srovnane[0]).ms, proti = k => Math.round((k.ms / stred - 1) * 100);
+  $('dvojice').replaceChildren(radekPrehledu('zahlavi', ['Dvojice'], null, 'Čas', 'Proti běžné', []), ...[...pomale, ...srovnane].map(k =>
+    radekPrehledu(barvaKlavesy(k.d[1]), [...k.d].map(klavesaTextu), Math.min(1, k.ms / max), [rozdil(driv[k.d]?.n >= 3 ? driv[k.d].ms : null, k.ms, 'ms'), hodnotou(k.ms, 'ms')], `${proti(k) < 0 ? '−' : '+'}${Math.abs(proti(k))} %`, [], pomale.includes(k) && { typ: 'slabiny', pary: [k.d] }, k.d)));
 }
 
 // Sprinty schválně obětují přesnost rychlosti, do přesnosti se proto nepočítají.
@@ -2527,15 +2709,16 @@ document.querySelectorAll('[data-graf]').forEach(b => b.onclick = () => {
 
 function ukazPokrok() {
   const hotove = data.historie.filter(h => h.p != null);
+  $('zmenaOd').textContent = data.pred ? data.pred.d === datum() ? 'změna za dnešek' : `změna za ${kratce(data.pred.d)}` : '';
   ukazDosazeno();
   ukazGrafy();
   ukazTeplo();
   ukazPrsty();
   ukazPriciny();
-  const zaostava = nejslabsi().filter(k => k.w > .2).slice(0, 8), prazdne = b => b === '–' || b === 'zatím nevím';
-  const radky = zaostava.map(k => { const misto = nejcastejsiZamena(k.z); return [klavesaTextu(k.z), Math.round(k.chyby * 100) + ' %', misto ? klavesaTextu(misto) : '–', Math.round(k.ms) + ' ms', zmenaKlavesy(k)]; });
-  const sloupce = [0, 1, 2, 3, 4].filter(s => !radky.every(r => prazdne(r[s]))), jen = r => sloupce.map(s => r[s]);
-  if (radky.length) tabulka($('tabulkaKlaves'), jen(['Znak', 'Chyby', 'Píšeš místo ní', 'Čas úhozu', 'Změna']), radky.map(jen));
+  const zaostava = nejslabsi().filter(k => k.w > .2).slice(0, 8), mereni = (k, mira) => prvek('span', {}, hodnotou(k[mira], mira), ' ', rozdil(data.pred?.klavy[k.z]?.[mira], k[mira], mira));
+  const radky = zaostava.map(k => { const misto = nejcastejsiZamena(k.z); return [klavesaTextu(k.z), mereni(k, 'chyby'), misto ? klavesaTextu(misto) : '–', mereni(k, 'ms')]; });
+  const sloupce = [0, 1, 2, 3].filter(s => !radky.every(r => r[s] === '–')), jen = r => sloupce.map(s => r[s]);
+  if (radky.length) tabulka($('tabulkaKlaves'), jen(['Znak', 'Chyby', 'Píšeš místo ní', 'Čas úhozu']), radky.map(jen));
   else $('tabulkaKlaves').replaceChildren(prvek('caption', { textContent: 'Žádná klávesa teď nezaostává.' }));
   ukazDvojice();
 
@@ -2675,22 +2858,52 @@ console.assert(ocisti(' „Naïve” –  ahoj…\n😀') === '"Naive" - ahoj...
   krokRuky(r, .2); const pul = r.ted[1], bezi = krokRuky(r, .1);
   console.assert(pul > 55 && r.ted[1] > pul && r.ted[1] <= 60 && bezi && !krokRuky(r, 2) && r.ted.join() === '1,60', 'Pohyb ruky');
 }
-console.assert([...'VA%'].map(z => pravyShift(klavesy.get(z))).join() === 'true,true,false' && ![...'1234567890PJ'].some(z => pravyShift(klavesy.get(z))) && klavesy.get('1').prst === 1 && klavesy.get('+').prst === 0, 'Strana Shiftu');
+console.assert([...'VA%'].map(z => pravyShift(klavesy.get(z))).join() === 'true,true,false' && [...'1234567890PJ'].map(z => +pravyShift(klavesy.get(z))).join('') === '111110000000' && klavesy.get('1').prst === 0 && klavesy.get('+').prst === 0, 'Strana Shiftu');
 
 { // Procvičování a plán na zkušebních datech; nic se neukládá.
   const zaloha = { ...data }, dnes = datum();
   const lekce = n => Object.fromEntries(LEKCE.slice(0, n).map(l => ['l:' + l.id, { presnost: 98, rychlost: 100 }]));
   const klavy = (znaky, zmena = {}) => Object.fromEntries([...znaky].map(z => [z, { n: 50, chyby: 0, ms: 300, kdy: '9999', ...zmena[z] }]));
-  Object.assign(data, { nej: lekce(13), dvojice: {}, zameny: { ř: { t: 5 } }, historie: [], klavy: klavy(PISMENA.join(''), { ř: { chyby: .3 } }) });
-  const podil = [...kousek({ typ: 'bezkonce' })].filter(z => z === 'ř').length / kousek({ typ: 'bezkonce' }).length;
-  console.assert(podil > .06, 'Slabé písmeno se procvičuje málo', podil);
-  console.assert(dril({ typ: 'slabiny' }).join(' ') === 'řřř řtřt', 'Dril nestřídá zaměňované klávesy');
+  const proud = (r, n = 12) => { novyProud(); return opakuj(n, () => kus(r)).join(' '); };
+  Object.assign(data, { nej: lekce(13), omyly: [], prsty: null, dvojice: {}, zameny: { ř: { t: 5 } }, historie: [], klavy: klavy(PISMENA.join(''), { ř: { chyby: .3 } }) });
+  const smes = proud({ typ: 'bezkonce' }), podil = [...smes].filter(z => z === 'ř').length / smes.length;
+  console.assert(podil > .04, 'Slabé písmeno se procvičuje málo', podil);
+  console.assert([...cile({ typ: 'slabiny' }).keys()].join() === 'ř', 'Cílem má být jen slabá klávesa');
   data.klavy = klavy(PISMENA.join('') + '123J', { 1: { chyby: .3 }, J: { chyby: .3 } });
-  console.assert(/1/.test(kousek({ typ: 'slabiny' })) && /J/.test(kousek({ typ: 'slabiny' })), 'Slabá číslice nebo velké písmeno chybí');
+  console.assert(/1/.test(proud({ typ: 'slabiny' })) && /J/.test(proud({ typ: 'slabiny' })), 'Slabá číslice nebo velké písmeno chybí');
   data.klavy = klavy(PISMENA.join(''));
-  console.assert(!dril({ typ: 'slabiny' }).length, 'Dril bez slabých míst');
-  const naPary = kousek({ typ: 'slabiny', pary: ['st', 'na'] }).split(' ');
-  console.assert(naPary.filter(s => /st|na/.test(s)).length >= naPary.length / 2, 'Cvičení dvojic je neobsahuje', naPary);
+  data.prsty = null;
+  console.assert(!cile({ typ: 'slabiny' }).size, 'Cíl bez slabých míst');
+  // Další cvičení se řídí předchozím: zvládnutý znak odejde, nový chybný přijde, slova míří na chybný přechod.
+  data.klavy = klavy(PISMENA.join(''), { k: { chyby: .2 } });
+  relace = { ř: { n: 8, chyb: 0 }, k: { n: 6, chyb: 2 }, t: { n: 2, chyb: 0 } };
+  console.assert(vybraneZnaky({ znaky: ['ř', 't'] }).join() === 'k,t', 'Vybrané znaky se nemění podle chyb', vybraneZnaky({ znaky: ['ř', 't'] }));
+  relace = {};
+  data.klavy = klavy(PISMENA.join(''));
+  zapisChybuDvojice('st', 1); zapisChybuDvojice('st', 1);
+  console.assert(cile({ typ: 'slabiny' }).has('st'), 'Chybný přechod není cílem');
+  opakuj(8, () => zapisChybuDvojice('st', 0));
+  console.assert(!cile({ typ: 'slabiny' }).has('st'), 'Zvládnutý přechod neodešel');
+  // Rozbor reaguje i na čisté úhozy, nejen na nové chyby.
+  Object.assign(data, { uhozu: 1000, omyly: opakuj(20, (_, i) => ['r', 't', 'a', 'l', 0, 980 + i]), prsty: null, dvojice: { ra: { n: 9, ms: 600 }, st: { n: 9, ms: 200 }, na: { n: 9, ms: 200 } } });
+  const predem = snimek();
+  data.uhozu += 300; opakuj(40, () => { zapisPrst('r', 0, 200); zapisDvojici('ra', 200); });
+  const potom = snimek();
+  console.assert(potom.priciny.dosah < .6 * predem.priciny.dosah && potom.prsty[3].ms < predem.prsty[3].ms && potom.dvojice.ra.ms < 210, 'Rozbor se cvičením nemění', predem, potom);
+  // Aktuální chyba má přednost před horší starou a po pěti čistých úhozech ustoupí.
+  Object.assign(data, { omyly: [], prsty: null, dvojice: {}, klavy: klavy(PISMENA.join(''), { ř: { chyby: .2 }, k: { chyby: .1, serie: 0, naposledy: data.uhozu } }) });
+  novyProud();
+  console.assert([...cile({ typ: 'slabiny' }).keys()].join() === 'k,ř', 'Aktuální chyba nemá přednost', cile({ typ: 'slabiny' }));
+  data.klavy.k.serie = 5;
+  console.assert([...cile({ typ: 'slabiny' }).keys()][0] === 'ř', 'Zvládnutá chyba neustoupila');
+  // Všechny cíle se prostřídají, slova se neopakují a dvojice, která není v žádném slově, cílem není.
+  Object.assign(data, { klavy: klavy(PISMENA.join(''), Object.fromEntries([...'řčžpbh'].map(z => [z, { chyby: .2 }]))), prsty: null, dvojice: { uo: { n: 9, ms: 900 }, ra: { n: 9, ms: 600 }, ou: { n: 9, ms: 500 }, st: { n: 9, ms: 200 }, na: { n: 9, ms: 200 }, to: { n: 9, ms: 200 } } });
+  const prolozene = proud({ typ: 'slabiny' }).split(' ');
+  console.assert([...'řčžpbh', 'ra', 'ou'].every(c => prolozene.filter(s => s.includes(c)).length > 1) && new Set(prolozene).size === prolozene.length, 'Cíle se neprostřídaly', prolozene);
+  console.assert(!cile({ typ: 'slabiny' }).has('uo') && !nejpomalejsi().some(k => k.d === 'uo'), 'Neprocvičitelná dvojice v rozboru');
+  Object.assign(data, { omyly: [], prsty: null, dvojice: {} });
+  const naPary = proud({ typ: 'slabiny', pary: ['st', 'na'] }, 4).split(' ');
+  console.assert(naPary.filter(s => /st|na/.test(s)).length >= naPary.length / 4, 'Cvičení dvojic je neobsahuje', naPary);
   data.nej = lekce(14);
   console.assert(jenZ([vytvorText({ typ: 'test', min: 1 })], znamo()).length, 'Test obsahuje neprobraný znak');
   Object.assign(data, { nej: lekce(1), klavy: {}, historie: [{ d: dnes, t: 'l:fjdk', p: 100, r: 90, s: 60 }] });
@@ -2706,6 +2919,21 @@ console.assert([...'VA%'].map(z => pravyShift(klavesy.get(z))).join() === 'true,
   doplnNej();
   console.assert(JSON.stringify(data.nej) === '{"l:gh":{"presnost":96,"rychlost":80}}', 'Doplnění výsledků z historie', data.nej);
   Object.assign(data, { nej: lekce(LEKCE.length), historie: [] });
+  pouzita = [];
+  // Test po lekcích: střídá věty a slova, neopakuje věty a plán z něj dělá většinu času.
+  Object.assign(data, { klavy: klavy(PISMENA.join(''), { ř: { chyby: .2 }, č: { chyby: .2 } }), prsty: null, dvojice: {}, omyly: [] });
+  novyProud();
+  const testovy = opakuj(40, () => kus({ typ: 'test', min: 5 })), textTestu = testovy.join(' ');
+  console.assert(new Set(testovy).size === 40 && !/[{}]|undefined|null/.test(textTestu) && jenZ([textTestu], znamo()).length, 'Text testu', testovy);
+  // Chybná písmena musí být v testu výrazně častější než v běžných větách.
+  const podilChyb = t => t.match(/[řč]/gi).length / t.length;
+  console.assert(podilChyb(textTestu) > 1.8 * podilChyb([...VETY_TESTU.keys()].join(' ')), 'Test málo procvičuje chyby', textTestu);
+  data.historie = [{ d: datum(-1), t: 'test3', p: 97, r: 150, s: 180 }];
+  const poLekcich = denniPlan(), minutTestu = poLekcich.filter(k => k.r.typ === 'test').reduce((a, k) => a + k.minut, 0);
+  data.historie = [{ d: dnes, t: 'test3', p: 97, r: 200, s: 180 }];
+  console.assert(dalsiZPlanu().r.min !== 3 && denniPlan().filter(k => !k.hotovo).every((k, i, a) => !i || klic(k.r) !== klic(a[i - 1].r)), 'Plán opakuje stejný test', denniPlan());
+  data.historie = [];
+  console.assert(minutTestu > .6 * poLekcich.reduce((a, k) => a + k.minut, 0), 'Plán po lekcích nestojí na testech', poLekcich);
   pouzita = [];
   const anglicky = opakuj(ANGLICKY.length, () => vytvorText({ typ: 'anglicky' }));
   console.assert(new Set(anglicky).size === ANGLICKY.length && anglicky.every(t => t.length > 150 && !/[{}]|undefined/.test(t)), 'Anglické texty', anglicky);
@@ -2976,6 +3204,10 @@ So=Sat
 Ne=Sun
 Procvičit=Practise
 Rozbor se ukáže po deseti chybách.=The analysis appears after ten mistakes.
+Žádná příčina teď nepřevažuje.=No cause stands out now.
+Příčiny=Causes
+Prsty=Fingers
+změna za dnešek=change today
 zatím nevím=not known yet
 beze změny=no change
 Rychlost v testech z prošlých písmen=Test speed, learned letters
@@ -3048,7 +3280,7 @@ Cíl=Goal`.split(/\r?\n/).map(r => r.split('=')));
 const dnyEn = n => n + (+n === 1 ? ' day' : ' days');
 const zaEn = t => t.replace(/^za (\d+) (.).*$/, (_, n, j) => `in ${n} ${{ d: 'day', t: 'week', m: 'month', r: 'year', l: 'year' }[j]}${n === '1' ? '' : 's'}`);
 const VZORY = [
-  [/^Dvojice (.+)$/, 'Pairs $1'],
+  [/^Dvojice (.+)$/, 'Pairs $1'], [/^změna za (\d.*)$/, 'change on $1'],
   [/^Teď píšeš (\d+)\/min$/, 'You now type $1/min'], [/^(\d+) min denně$/, '$1 min a day'], [/^za .+$/, zaEn], [/^Cíl (\d+)\/min zhruba (za .+)$/, (_, c, d) => `${c}/min ${zaEn(d).replace('in ', 'in about ')}`],
   [/^Cíl (\d+)\/min máš splněný$/, 'You reached your goal of $1/min'], [/^(?:Teď píšeš (\d+)\/min\. )?Při (\d+) minutách denně tam budeš kolem (.+)\.$/, (_, r, m, d) => `${r ? `You now type ${r}/min. ` : ''}At ${m} minutes a day you get there around ${d}.`],
   [/^Běžný začátečník píše po (.+) tréninku (\d+)\/min, máš (?:o (\d+) (víc|míň)|stejně)\.$/, (_, h, b, o, v) => `A typical beginner types ${b}/min after ${h} of practice, you are ${o ? `${o} ${v === 'víc' ? 'above' : 'below'}` : 'level'}.`],
@@ -3090,7 +3322,7 @@ function preloz(uzel) {
 if (data.nast.jazyk === 'en') {
   document.documentElement.lang = 'en';
   $('okno').lang = $('vstup').lang = 'cs';
-  document.title = 'Psaní všemi deseti: touch typing on a Czech keyboard';
+  document.title = 'Psaní všemi deseti app: touch typing on a Czech keyboard';
   preloz(document.body);
   new MutationObserver(z => z.forEach(m => m.type === 'childList' ? m.addedNodes.forEach(preloz) : preloz(m.target))).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'placeholder'] });
 }
